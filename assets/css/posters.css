@@ -11,3 +11,5 @@
 .grid .art { width: 24%; height: 68%; right: -2%; bottom: -5%; opacity: .45; }
 .grid .poster:is(:hover,:focus-visible) .arrow { color: var(--paper); background: var(--ink); }
 .grid .arrow { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; line-height: 1; }
+.mesh{--paper:#c7efe3;--ink:#133a32}
+.mesh .art{background:radial-gradient(circle,currentColor 2px,transparent 2.5px) 0 0/22px 22px,linear-gradient(currentColor 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,currentColor 1px,transparent 1px) 0 0/22px 22px}
