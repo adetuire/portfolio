@@ -120,6 +120,9 @@
         </tbody>
       </table>
 
+      <h2>Run the full stack locally</h2>
+      <p>All nine services—the Go gateway, two Python gRPC workers, the Kafka consumer, Redis, Redpanda, PostgreSQL, Prometheus, and Grafana—are containerized and wired together via Docker Compose. Anyone can clone the repo and run <code>docker compose up --build -d</code> to stream prompts at <code>localhost:8080</code> and open the live Grafana dashboard at <code>localhost:3000</code>.</p>
+
       <div class="actions-row">
         <a class="action" href="https://github.com/adetuire/inference-mesh">View source on GitHub ↗</a>
         <a class="action action-outline" href="inference-mesh.html">← Back to overview</a>
