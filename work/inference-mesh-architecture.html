@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How Inference-Mesh Works | Ire Adetu</title>
+  <link rel="stylesheet" href="../assets/css/posters.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="../index.html">Ire Adetu</a>
+      <nav aria-label="Main">
+        <a href="../projects.html">Projects</a>
+        <a href="../about.html">About</a>
+        <a href="../resume.html">Résumé</a>
+        <a href="../contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="case">
+      <a href="inference-mesh.html">← Back to Inference-Mesh</a>
+
+      <div class="poster mesh">
+        <span class="art" aria-hidden="true"></span>
+        <span class="category">Architecture walkthrough</span>
+        <h1>How Inference-Mesh Works</h1>
+        <span class="result">Go SSE gateway · gRPC workers · Redis Lua · Kafka → Postgres · Grafana</span>
+      </div>
+
+      <h2>Request flow</h2>
+      <p>Every prompt moves through four isolated stages so rate limiting, token streaming, and database writes never block one another.</p>
+
+      <div class="arch-diagram">
+        <div class="arch-node">
+          <span class="category">01 · Ingress</span>
+          <strong>HTTP / SSE + Redis</strong>
+          <p>Client streams tokens over SSE while an atomic Redis Lua script checks per-tenant quotas by <code>X-Tenant-ID</code>.</p>
+        </div>
+        <div class="arch-node highlight">
+          <span class="category">02 · Control Plane</span>
+          <strong>Go Gateway (:8080)</strong>
+          <p>Routes to the healthy worker with the lowest atomic in-flight count and retries failures before the first token.</p>
+        </div>
+        <div class="arch-node">
+          <span class="category">03 · Inference</span>
+          <strong>Python gRPC Workers</strong>
+          <p>Serves token streams over HTTP/2 using a deterministic mock backend or 4-bit Qwen2.5 on Apple Silicon MLX.</p>
+        </div>
+        <div class="arch-node">
+          <span class="category">04 · Telemetry</span>
+          <strong>Kafka → Postgres &amp; Grafana</strong>
+          <p>Non-blocking Go channel publishes traces to Redpanda; a Go consumer writes idempotently to PostgreSQL while Prometheus feeds Grafana.</p>
+        </div>
+      </div>
+
+      <h2>Key engineering choices</h2>
+      <div class="step-list">
+        <div class="step-card">
+          <span class="category">Rate limiting</span>
+          <h3>Atomic Redis Lua with fail-open fallback</h3>
+          <p>A single Lua script runs <code>INCR</code>, <code>PEXPIRE</code>, and <code>PTTL</code> atomically so concurrent bursts from one tenant cannot slip past the cap. If Redis drops offline, the gateway falls back to an in-memory limiter instead of rejecting all traffic.</p>
+        </div>
+        <div class="step-card">
+          <span class="category">Routing &amp; failover</span>
+          <h3>Pre-first-token retries only</h3>
+          <p>Background health checks poll each worker every 3 seconds. If a worker dies before streaming the first token, the gateway silently retries on another healthy node. Once a token reaches the client, retries stop so output is never duplicated.</p>
+        </div>
+        <div class="step-card">
+          <span class="category">Resource safety</span>
+          <h3>Cross-language stream cancellation</h3>
+          <p>When an HTTP client closes its tab mid-response, Go cancels <code>context.Context</code>, which aborts the gRPC stream and triggers Python’s <code>try / finally</code> cleanup so the worker immediately frees its in-flight slot.</p>
+        </div>
+        <div class="step-card">
+          <span class="category">Observability</span>
+          <h3>Zero-stall async tracing</h3>
+          <p>Finished trace events enter a bounded buffered channel with a non-blocking <code>select</code>. If Kafka stalls, token streaming stays fast and a Prometheus counter tracks any dropped traces. PostgreSQL writes use <code>ON CONFLICT (request_id) DO NOTHING</code>.</p>
+        </div>
+      </div>
+
+      <h2>Live telemetry dashboard</h2>
+      <p>Prometheus scrapes <code>/metrics</code> every 2 seconds and plots end-to-end TTFT against worker-side TTFT in Grafana, making the 1–2 ms gateway overhead visible under live bursts.</p>
+
+      <figure class="shot-frame">
+        <img src="../images/grafana-dashboard.png" alt="Grafana dashboard showing p50, p95, and p99 TTFT percentiles, end-to-end vs worker TTFT, throughput, and zero dropped Kafka events">
+        <figcaption>Live Grafana capture on Apple M5 Pro: two concurrent load bursts, ~1–2 ms gateway overhead, 0 dropped Kafka events.</figcaption>
+      </figure>
+
+      <h2>Measured benchmarks (Apple M5 Pro)</h2>
+      <table class="bench-table">
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>Throughput</th>
+            <th>TTFT (p50 / p95 / p99)</th>
+            <th>Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Steady-state (2 mock workers, 100 reqs, 20 concurrent)</td>
+            <td>73.6 req/s</td>
+            <td>108 / 118 / 123 ms</td>
+            <td>100 / 100 <code>200 OK</code> · 1.6 ms mean overhead</td>
+          </tr>
+          <tr>
+            <td>Graceful drain chaos (<code>Ctrl+C</code> Worker 1 mid-run, 150 reqs)</td>
+            <td>70.5 req/s</td>
+            <td>107 / 114 / 114 ms</td>
+            <td>150 / 150 <code>200 OK</code> · 0 dropped streams</td>
+          </tr>
+          <tr>
+            <td>Apple Silicon MLX (<code>Qwen2.5-0.5B-Instruct-4bit</code>)</td>
+            <td>Local GPU</td>
+            <td>73 ms warm (1,095 ms cold)</td>
+            <td>&lt;1 ms warm gateway overhead</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="actions-row">
+        <a class="action" href="https://github.com/adetuire/inference-mesh">View source on GitHub ↗</a>
+        <a class="action action-outline" href="inference-mesh.html">← Back to overview</a>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>Ire Adetu</span>
+      <a href="https://github.com/adetuire">GitHub</a>
+      <a href="../contact.html">Get in touch</a>
+    </div>
+  </footer>
+</body>
+</html>
