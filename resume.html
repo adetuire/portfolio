@@ -1,107 +1,83 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-    <head>
-        <title>Details for portfolio</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-        <link rel="stylesheet" href="assets/css/main.css" />
-        <noscript><link rel="stylesheet" href="assets/css/noscript.css" /></noscript>
-    </head>
-    <body class="is-preload">
-        <!-- Wrapper -->
-            <div id="wrapper">
-                
-                <!-- Header -->
-                    <header id="header">
-                        <div class="inner">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Résumé | Ire Adetu</title>
+  <link rel="stylesheet" href="assets/css/posters.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="index.html">Ire Adetu</a>
+      <nav aria-label="Main">
+        <a href="projects.html">Projects</a>
+        <a href="about.html">About</a>
+        <a href="resume.html" aria-current="page">Résumé</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
 
-                            <!-- Logo -->
-                                <a href="index.html" class="logo">
-                                    <span class="symbol"><img src="images/Logo-WonB.svg" alt="" /></span><span class="title">Ire's (DAVID) Portfolio</span>
-                                </a>
+  <main class="wrap">
+    <section class="intro">
+      <h1>Résumé</h1>
+      <p>Education, distributed systems work, and ML infrastructure experience on one page.</p>
+      <div class="actions-row">
+        <a class="action" href="files/Adetu_Ire.pdf" target="_blank" rel="noopener">Open PDF ↗</a>
+        <a class="action action-outline" href="files/Adetu_Ire.pdf" download>Download PDF</a>
+      </div>
+    </section>
 
-                            <!-- Nav -->
-                                <nav>
-                                    <ul>
-                                        <li><a href="#menu">Menu</a></li>
-                                    </ul>
-                                </nav>
+    <section class="split">
+      <div class="card-note">
+        <span class="category">Education</span>
+        <ul class="meta-list">
+          <li>
+            <span class="label">Ph.D. Candidate · Expected Spring 2027</span>
+            <span>Computational Data Science &amp; Engineering, North Carolina A&amp;T State University (4.00 CGPA)</span>
+          </li>
+          <li>
+            <span class="label">M.S. · December 2025</span>
+            <span>Computational Data Science &amp; Engineering, North Carolina A&amp;T State University (3.92 CGPA)</span>
+          </li>
+          <li>
+            <span class="label">B.S. · July 2022</span>
+            <span>Computer Science, Babcock University</span>
+          </li>
+        </ul>
+      </div>
 
-                        </div>
-                    </header> 
+      <div class="card-note">
+        <span class="category">Core Stack</span>
+        <ul class="meta-list">
+          <li>
+            <span class="label">Languages</span>
+            <span>Go, Python, SQL, C++, JavaScript</span>
+          </li>
+          <li>
+            <span class="label">Distributed &amp; Data Systems</span>
+            <span>gRPC, Protobuf, Redis, Kafka (Redpanda), PostgreSQL, Docker, Prometheus</span>
+          </li>
+          <li>
+            <span class="label">ML Systems</span>
+            <span>PyTorch, Apple MLX, Hugging Face, ONNX, Latency Benchmarking</span>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-                <!-- Menu -->
-                    <nav id="menu">
-                        <h2>Menu</h2>
-                        <ul>
-                            <li><a href="index.html">Home</a></li>
-                            <li><a href="about.html">About Me</a></li>
-                            <li><a href="projects.html">Projects</a></li>
-                            <li><a href="resume.html">Resume</a></li>
-                            <li><a href="contact.html">Contact</a></li>
-                        </ul>
-                    </nav>
-            
-                <!-- Main -->
-					<div id="main">
-						<div class="inner">
-							<h1>Resume</h1>
-							
-                            <p>You can download or view my resume <a href="files/Adetu_Ire.pdf" target="_blank" rel="noopener">here</a>.</p>
-                        </div>
-					</div>
+    <div class="pdf-wrap">
+      <iframe class="pdf-frame" src="files/Adetu_Ire.pdf" title="Ire Adetu Résumé PDF"></iframe>
+    </div>
+  </main>
 
-                <!-- Footer -->
-                    <footer id="footer">
-                        <div class="inner">
-                            <section>
-                                <h2>Get in touch</h2>
-                                <form name="contact" netlify data-netlify="true" netlify-honeypot="bot-field" method="post" action="/thanks.html">
-                                    <input type="hidden" name="form-name" value="contact">
-                                    <p style="display:none;">
-                                        <label>Don’t fill this out if you're human: <input name="bot-field" /></label>
-                                    </p>
-                                    <div class="fields">
-                                        <div class="field half">
-                                            <input type="text" name="name" id="name" placeholder="Name" />
-                                        </div>
-                                        <div class="field half">
-                                            <input type="email" name="email" id="email" placeholder="Email" />
-                                        </div>
-                                        <div class="field">
-                                            <textarea name="message" id="message" placeholder="Message"></textarea>
-                                        </div>
-                                    </div>
-                                    <ul class="actions">
-                                        <li><input type="submit" value="Send Message" class="primary" /></li>
-                                    </ul>
-                                </form>
-                            </section>
-                            <section>
-                                <h2>Follow</h2>
-                                <ul class="icons">
-                                    <li><a href="https://github.com/adetuire" class="icon brands style2 fa-github"><span class="label">GitHub</span></a></li>
-                                    <li><a href="https://www.linkedin.com/in/ire-adetu" class="icon brands style2 fa-linkedin"><span class="label">LinkedIn</span></a></li>
-                                    <li><a href="tel:+1-336-255-6296" class="icon solid style2 fa-phone"><span class="label">Phone</span></a></li>
-                                    <li><a href="mailto:adetuire1@gmail.com" class="icon solid style2 fa-envelope"><span class="label">Email</span></a></li>
-                                </ul>
-                            </section>
-                            <ul class="copyright">
-                                <li>&copy; Ire's Portfolio. All rights reserved.</li>
-                            </ul>  
-                        </div>
-                    </footer>
-                    
-            </div>
-
-        <!-- Scripts -->
-            <script src="assets/js/jquery.min.js"></script>
-            <script src="assets/js/browser.min.js"></script>
-            <script src="assets/js/breakpoints.min.js"></script>
-            <script src="assets/js/util.js"></script>
-            <script src="assets/js/main.js"></script>
-
-            </div>
-    
-    </body>
+  <footer>
+    <div class="wrap">
+      <span>Ire Adetu</span>
+      <a href="https://github.com/adetuire">GitHub</a>
+      <a href="contact.html">Get in touch</a>
+    </div>
+  </footer>
+</body>
 </html>
